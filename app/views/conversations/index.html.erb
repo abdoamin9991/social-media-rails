@@ -1,0 +1,68 @@
+<div class="bg-white rounded-xl shadow overflow-hidden">
+  <div class="px-5 py-4 border-b">
+    <h1 class="text-lg font-bold text-gray-800">Messages</h1>
+  </div>
+
+  <% if @conversations.any? %>
+    <% @conversations.each do |conversation| %>
+      <% other_users = conversation.users.where.not(id: current_user.id) %>
+      <% last_msg = conversation.messages.order(:created_at).last %>
+      <%= link_to conversation_path(conversation), style: "display: flex; align-items: center; gap: 12px; padding: 14px 20px; text-decoration: none; border-bottom: 1px solid #f3f4f6;" do %>
+
+        <% if conversation.group_id? %>
+          <div style="width: 48px; height: 48px; border-radius: 50%; background: #6366f1; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <span style="color: white; font-weight: bold; font-size: 14px;">G</span>
+          </div>
+          <div style="flex: 1; min-width: 0;">
+            <p class="font-semibold text-sm text-gray-900" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><%= conversation.group.title %></p>
+            <% if last_msg %>
+              <p class="text-xs text-gray-500" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                <span class="font-medium"><%= last_msg.sender == current_user ? "You" : last_msg.sender.username %>:</span>
+                <%= last_msg.body %>
+              </p>
+            <% else %>
+              <p class="text-xs text-gray-400" style="font-style: italic;">No messages yet</p>
+            <% end %>
+          </div>
+        <% else %>
+          <% other = other_users.first %>
+          <% if other&.avatar&.attached? %>
+            <%= image_tag other.avatar, style: "width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0;" %>
+          <% else %>
+            <div style="width: 48px; height: 48px; border-radius: 50%; background: #6366f1; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <span style="color: white; font-weight: bold; font-size: 16px;"><%= other&.username&.first&.upcase || "?" %></span>
+            </div>
+          <% end %>
+          <div style="flex: 1; min-width: 0;">
+            <p class="font-semibold text-sm text-gray-900" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><%= other&.username || "Unknown" %></p>
+            <% if last_msg %>
+              <p class="text-xs text-gray-500" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                <% if last_msg.sender == current_user %>
+                  <span class="font-medium">You:</span>
+                <% end %>
+                <%= last_msg.body %>
+              </p>
+            <% else %>
+              <p class="text-xs text-gray-400" style="font-style: italic;">No messages yet</p>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0;">
+          <% if last_msg %>
+            <span class="text-xs text-gray-400"><%= time_ago_in_words(last_msg.created_at) %></span>
+          <% end %>
+          <% unread = conversation.messages.where.not(sender: current_user).where(read_at: nil).count %>
+          <% if unread > 0 %>
+            <span class="min-w-[20px] h-5 flex items-center justify-center bg-red-500 text-white text-[10px] font-bold rounded-full px-1.5"><%= unread > 99 ? '99+' : unread %></span>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  <% else %>
+    <div style="padding: 48px 20px; text-align: center;">
+      <p class="text-gray-600 font-medium text-sm">No conversations yet</p>
+      <p class="text-gray-400 text-xs" style="margin-top: 4px;">Start a chat from someone's profile</p>
+    </div>
+  <% end %>
+</div>

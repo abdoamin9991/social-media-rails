@@ -1,0 +1,47 @@
+<div class="flex <%= message.sender == current_user ? 'justify-end' : 'justify-start' %>">
+  <div class="flex items-end gap-2.5 max-w-[70%] <%= message.sender == current_user ? 'flex-row-reverse' : '' %>">
+    <%# Avatar %>
+    <div class="flex-shrink-0">
+      <% if message.sender.avatar.attached? %>
+        <%= image_tag message.sender.avatar, class: "w-8 h-8 rounded-full object-cover shadow-sm ring-1 ring-gray-200/50" %>
+      <% else %>
+        <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shadow-sm <%= message.sender == current_user ? 'bg-gradient-to-br from-indigo-500 to-indigo-600' : 'bg-gradient-to-br from-gray-400 to-gray-500' %>">
+          <%= message.sender.username.first.upcase %>
+        </div>
+      <% end %>
+    </div>
+
+    <%# Bubble %>
+    <% if message.sender == current_user %>
+      <div class="bg-gradient-to-br from-indigo-600 to-indigo-500 text-white rounded-2xl rounded-br-sm shadow-sm shadow-indigo-200/50 <%= message.image.attached? ? 'p-1.5' : 'px-4 py-2.5' %>">
+        <% if message.image.attached? %>
+          <%= image_tag message.image, class: "rounded-xl max-w-[240px] max-h-[240px] object-cover" %>
+        <% end %>
+        <% if message.body.present? %>
+          <p class="text-[13px] leading-relaxed <%= 'px-2.5 pt-1.5' if message.image.attached? %>"><%= message.body %></p>
+        <% end %>
+        <div class="flex items-center justify-end gap-1 mt-1.5 <%= 'px-2.5 pb-1' if message.image.attached? %>" data-message-id="<%= message.id %>">
+          <p class="text-[10px] text-indigo-200/70"><%= message.created_at.strftime("%-I:%M %p") %></p>
+          <% if message.read_at? %>
+            <svg class="w-4 h-3 flex-shrink-0 text-indigo-200/70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M1 13l4 4L15 7M8 13l4 4L22 7"></path></svg>
+          <% else %>
+            <svg class="w-4 h-3 flex-shrink-0 text-indigo-200/70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+          <% end %>
+        </div>
+      </div>
+    <% else %>
+      <div class="bg-white text-gray-800 rounded-2xl rounded-bl-sm shadow-sm border border-gray-100/80 <%= message.image.attached? ? 'p-1.5' : 'px-4 py-2.5' %>">
+        <% if message.conversation.group_id? %>
+          <p class="text-[11px] font-semibold mb-1 text-indigo-500 <%= 'px-2.5' if message.image.attached? %>"><%= message.sender.username %></p>
+        <% end %>
+        <% if message.image.attached? %>
+          <%= image_tag message.image, class: "rounded-xl max-w-[240px] max-h-[240px] object-cover" %>
+        <% end %>
+        <% if message.body.present? %>
+          <p class="text-[13px] leading-relaxed text-gray-700 <%= 'px-2.5 pt-1.5' if message.image.attached? %>"><%= message.body %></p>
+        <% end %>
+        <p class="text-[10px] mt-1.5 text-gray-400 text-right <%= 'px-2.5 pb-1' if message.image.attached? %>"><%= message.created_at.strftime("%-I:%M %p") %></p>
+      </div>
+    <% end %>
+  </div>
+</div>

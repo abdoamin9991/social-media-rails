@@ -31,9 +31,15 @@
           <% if @user == current_user %>
             <%= link_to "Edit Profile", edit_profile_path(@user), class: "text-sm bg-indigo-600 text-white px-4 py-1.5 rounded-lg hover:bg-indigo-700" %>
           <% elsif current_user.following?(@user) %>
-            <%= button_to "Unfollow", profile_follow_path(@user), method: :delete, class: "text-sm border border-gray-300 text-gray-700 px-4 py-1.5 rounded-lg hover:bg-red-50 hover:text-red-600 hover:border-red-300" %>
+            <div class="flex gap-2">
+              <%= button_to "Unfollow", profile_follow_path(@user), method: :delete, class: "text-sm border border-gray-300 text-gray-700 px-4 py-1.5 rounded-lg hover:bg-red-50 hover:text-red-600 hover:border-red-300" %>
+              <%= button_to "Message", conversations_path(recipient_id: @user.id), method: :post, class: "text-sm bg-indigo-600 text-white px-4 py-1.5 rounded-lg hover:bg-indigo-700" %>
+            </div>
           <% else %>
-            <%= button_to "Follow", profile_follow_path(@user), class: "text-sm bg-indigo-600 text-white px-4 py-1.5 rounded-lg hover:bg-indigo-700" %>
+            <div class="flex gap-2">
+              <%= button_to "Follow", profile_follow_path(@user), class: "text-sm bg-indigo-600 text-white px-4 py-1.5 rounded-lg hover:bg-indigo-700" %>
+              <%= button_to "Message", conversations_path(recipient_id: @user.id), method: :post, class: "text-sm border border-indigo-300 text-indigo-600 px-4 py-1.5 rounded-lg hover:bg-indigo-50" %>
+            </div>
           <% end %>
         </div>
 
