@@ -19,6 +19,10 @@ class User < ApplicationRecord
   validates :username, presence: true, uniqueness: true, length: { minimum: 3, maximum: 30 }
   validates :password, length: { minimum: 6 }, if: :password_required?
 
+  has_many :messages, foreign_key: :sender_id, dependent: :destroy
+  has_many :conversation_participants, dependent: :destroy
+  has_many :conversations, through: :conversation_participants
+
   def follow(user)
     following << user unless self == user || following?(user)
   end

@@ -12,6 +12,7 @@ class Group < ApplicationRecord
   has_many :pending_members, through: :pending_memberships, source: :user
 
   validates :title, presence: true
+  has_one :conversation, dependent: :destroy
 
   def approved_member?(user)
     approved_memberships.exists?(user: user)
