@@ -1,0 +1,29 @@
+<div class="space-y-3">
+  <% users.each do |user| %>
+    <div class="bg-white rounded-xl shadow px-4 py-3 flex items-center justify-between">
+      <%= link_to profile_path(user), class: "flex items-center gap-3 hover:opacity-80" do %>
+        <% if user.avatar.attached? %>
+          <%= image_tag user.avatar, class: "w-10 h-10 rounded-full object-cover" %>
+        <% else %>
+          <div class="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold">
+            <%= user.username[0].upcase %>
+          </div>
+        <% end %>
+        <div>
+          <p class="font-semibold text-sm"><%= user.full_name.presence || user.username %></p>
+          <p class="text-xs text-gray-500">@<%= user.username %></p>
+        </div>
+      <% end %>
+      <% if user != current_user %>
+        <% if current_user.following?(user) %>
+          <%= button_to "Unfollow", profile_follow_path(user), method: :delete, class: "text-xs border border-gray-300 text-gray-700 px-3 py-1 rounded-lg hover:bg-red-50 hover:text-red-600 hover:border-red-300" %>
+        <% else %>
+          <%= button_to "Follow", profile_follow_path(user), class: "text-xs bg-indigo-600 text-white px-3 py-1 rounded-lg hover:bg-indigo-700" %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+  <% if users.empty? %>
+    <p class="text-gray-400 text-center py-8">No users yet.</p>
+  <% end %>
+</div>

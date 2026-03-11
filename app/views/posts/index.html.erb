@@ -12,8 +12,12 @@
       <% end %>
 
       <%= f.text_area :body, placeholder: "What's on your mind?", rows: 3, class: "w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none" %>
-      <div class="flex justify-end">
-        <%= f.submit "Post", class: "bg-indigo-600 text-white px-5 py-2 rounded-lg hover:bg-indigo-700 cursor-pointer font-medium" %>
+      <div data-controller="image-preview">
+        <img data-image-preview-target="preview" class="hidden w-full rounded-lg mb-3 max-h-64 object-cover" />
+        <div class="flex items-center justify-between">
+          <%= f.file_field :image, accept: "image/*", data: { image_preview_target: "input", action: "image-preview#show" }, class: "text-sm text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" %>
+          <%= f.submit "Post", class: "bg-indigo-600 text-white px-5 py-2 rounded-lg hover:bg-indigo-700 cursor-pointer font-medium" %>
+        </div>
       </div>
     <% end %>
   </div>

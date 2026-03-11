@@ -1,0 +1,76 @@
+<div class="space-y-6">
+  <!-- Cover Image -->
+  <div class="relative rounded-xl overflow-hidden bg-gray-200 h-48">
+    <% if @user.cover_image.attached? %>
+      <%= image_tag @user.cover_image, class: "w-full h-full object-cover" %>
+    <% else %>
+      <div class="w-full h-full bg-gradient-to-r from-indigo-400 to-purple-500"></div>
+    <% end %>
+  </div>
+
+  <!-- Profile Info -->
+  <div class="bg-white rounded-xl shadow p-6 -mt-16 relative z-10 mx-4">
+    <div class="flex items-start gap-4">
+      <!-- Avatar -->
+      <div class="-mt-16">
+        <% if @user.avatar.attached? %>
+          <%= image_tag @user.avatar, class: "w-24 h-24 rounded-full border-4 border-white object-cover shadow" %>
+        <% else %>
+          <div class="w-24 h-24 rounded-full border-4 border-white bg-indigo-500 flex items-center justify-center text-white text-3xl font-bold shadow">
+            <%= @user.username[0].upcase %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="flex-1 pt-2">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-xl font-bold"><%= @user.full_name.presence || @user.username %></h1>
+            <p class="text-sm text-gray-500">@<%= @user.username %></p>
+          </div>
+          <% if @user == current_user %>
+            <%= link_to "Edit Profile", edit_profile_path(@user), class: "text-sm bg-indigo-600 text-white px-4 py-1.5 rounded-lg hover:bg-indigo-700" %>
+          <% elsif current_user.following?(@user) %>
+            <%= button_to "Unfollow", profile_follow_path(@user), method: :delete, class: "text-sm border border-gray-300 text-gray-700 px-4 py-1.5 rounded-lg hover:bg-red-50 hover:text-red-600 hover:border-red-300" %>
+          <% else %>
+            <%= button_to "Follow", profile_follow_path(@user), class: "text-sm bg-indigo-600 text-white px-4 py-1.5 rounded-lg hover:bg-indigo-700" %>
+          <% end %>
+        </div>
+
+        <% if @user.bio.present? %>
+          <p class="text-gray-700 mt-2"><%= @user.bio %></p>
+        <% end %>
+
+        <div class="flex flex-wrap gap-4 mt-3 text-sm text-gray-500">
+          <% if @user.job.present? %>
+            <span>💼 <%= @user.job %></span>
+          <% end %>
+          <% if @user.age.present? %>
+            <span>🎂 <%= @user.age %> years old</span>
+          <% end %>
+          <% if @user.gender.present? %>
+            <span>👤 <%= @user.gender %></span>
+          <% end %>
+          <span>📅 Joined <%= @user.created_at.strftime("%B %Y") %></span>
+        </div>
+
+        <div class="flex gap-4 mt-3 text-sm">
+          <span><strong><%= @user.posts.count %></strong> <span class="text-gray-500">posts</span></span>
+          <%= link_to following_profile_path(@user), class: "hover:text-indigo-600" do %><strong><%= @user.following.count %></strong> <span class="text-gray-500">following</span><% end %>
+          <%= link_to followers_profile_path(@user), class: "hover:text-indigo-600" do %><strong><%= @user.followers.count %></strong> <span class="text-gray-500">followers</span><% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User's Posts -->
+  <div class="space-y-4">
+    <h2 class="text-lg font-semibold">Posts</h2>
+    <% @posts.each do |post| %>
+      <%= render post %>
+    <% end %>
+    <% if @posts.empty? %>
+      <p class="text-gray-400 text-center py-8">No posts yet.</p>
+    <% end %>
+  </div>
+</div>

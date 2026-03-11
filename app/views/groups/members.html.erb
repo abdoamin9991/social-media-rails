@@ -1,0 +1,5 @@
+<div class="space-y-4">
+  <%= link_to "← Back to #{@group.title}", group_path(@group), class: "text-sm text-indigo-600 hover:underline" %>
+  <h1 class="text-xl font-bold"><%= @group.title %> — Members</h1>
+  <%= render "profiles/user_list", users: @members %>
+</div>
