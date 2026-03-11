@@ -15,20 +15,67 @@
         <% if @group.owner == current_user %>
           <%= link_to "Edit", edit_group_path(@group), class: "text-sm border border-gray-300 text-gray-700 px-3 py-1.5 rounded-lg hover:bg-gray-50" %>
           <%= button_to "Delete", group_path(@group), method: :delete, class: "text-sm text-red-500 border border-red-300 px-3 py-1.5 rounded-lg hover:bg-red-50", data: { turbo_confirm: "Delete this group?" } %>
-        <% elsif @group.members.include?(current_user) %>
+        <% elsif @group.approved_member?(current_user) %>
           <%= button_to "Leave", group_membership_path(@group), method: :delete, class: "text-sm border border-gray-300 text-gray-700 px-3 py-1.5 rounded-lg hover:bg-red-50 hover:text-red-600" %>
+        <% elsif @group.pending_member?(current_user) %>
+          <span class="text-sm text-yellow-600 border border-yellow-300 bg-yellow-50 px-3 py-1.5 rounded-lg">Pending approval</span>
         <% else %>
-          <%= button_to "Join", group_membership_path(@group), class: "text-sm bg-indigo-600 text-white px-4 py-1.5 rounded-lg hover:bg-indigo-700" %>
+          <%= button_to "Request to Join", group_membership_path(@group), class: "text-sm bg-indigo-600 text-white px-4 py-1.5 rounded-lg hover:bg-indigo-700" %>
         <% end %>
       </div>
     </div>
 
     <div class="flex gap-4 mt-4 text-sm">
       <%= link_to members_group_path(@group), class: "hover:text-indigo-600" do %>
-        <strong><%= @group.members.size %></strong> <span class="text-gray-500">members</span>
+        <strong><%= @group.approved_members.size %></strong> <span class="text-gray-500">members</span>
+      <% end %>
+      <% if @group.owner == current_user %>
+        <%= link_to pending_group_path(@group), class: "hover:text-yellow-600" do %>
+          <strong><%= @group.pending_members.size %></strong> <span class="text-gray-500">pending</span>
+        <% end %>
       <% end %>
     </div>
   </div>
+
+  <% if @group.approved_member?(current_user) %>
+    <!-- Post composer for approved members -->
+    <div class="bg-white rounded-xl shadow p-5">
+      <%= form_with model: @post, url: create_post_group_path(@group), class: "space-y-3" do |f| %>
+        <% if @post.errors.any? %>
+          <div class="bg-red-50 border border-red-200 rounded-lg p-3">
+            <ul class="text-sm text-red-700 list-disc list-inside">
+              <% @post.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <%= f.text_area :body, placeholder: "Post to #{@group.title}...", rows: 3, class: "w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none" %>
+        <div data-controller="image-preview">
+          <img data-image-preview-target="preview" class="hidden w-full rounded-lg mb-3 max-h-64 object-cover" />
+          <div class="flex items-center justify-between">
+            <%= f.file_field :image, accept: "image/*", data: { image_preview_target: "input", action: "image-preview#show" }, class: "text-sm text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" %>
+            <%= f.submit "Post", class: "bg-indigo-600 text-white px-5 py-2 rounded-lg hover:bg-indigo-700 cursor-pointer font-medium" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Group posts -->
+    <div class="space-y-4">
+      <% @posts.each do |post| %>
+        <%= render post %>
+      <% end %>
+      <% if @posts.empty? %>
+        <p class="text-gray-400 text-center py-8">No posts in this group yet.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="bg-white rounded-xl shadow p-8 text-center">
+      <p class="text-gray-500">Join this group to see posts and participate.</p>
+    </div>
+  <% end %>
 
   <%= link_to "← All Groups", groups_path, class: "text-sm text-indigo-600 hover:underline" %>
 </div>

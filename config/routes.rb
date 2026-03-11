@@ -13,7 +13,14 @@ Rails.application.routes.draw do
 
   resources :groups do
     resource :membership, only: [ :create, :destroy ], controller: "group_memberships"
+    resources :memberships, only: [], controller: "group_memberships" do
+      patch :approve, on: :member
+      delete :reject, on: :member
+      delete :remove, on: :member
+    end
+    post :create_post, on: :member
     get :members, on: :member
+    get :pending, on: :member
   end
 
   resources :posts, only: [ :index, :show, :create, :destroy ] do

@@ -1,0 +1,32 @@
+<div class="space-y-4">
+  <%= link_to "← Back to #{@group.title}", group_path(@group), class: "text-sm text-indigo-600 hover:underline" %>
+  <h1 class="text-xl font-bold">Pending Requests</h1>
+
+  <div class="space-y-3">
+    <% @group.pending_memberships.includes(:user).each do |membership| %>
+      <div class="bg-white rounded-xl shadow px-4 py-3 flex items-center justify-between">
+        <%= link_to profile_path(membership.user), class: "flex items-center gap-3 hover:opacity-80" do %>
+          <% if membership.user.avatar.attached? %>
+            <%= image_tag membership.user.avatar, class: "w-10 h-10 rounded-full object-cover" %>
+          <% else %>
+            <div class="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold">
+              <%= membership.user.username[0].upcase %>
+            </div>
+          <% end %>
+          <div>
+            <p class="font-semibold text-sm"><%= membership.user.full_name.presence || membership.user.username %></p>
+            <p class="text-xs text-gray-500">@<%= membership.user.username %></p>
+          </div>
+        <% end %>
+        <div class="flex gap-2">
+          <%= button_to "Approve", approve_group_membership_path(@group, membership), method: :patch, class: "text-xs bg-green-600 text-white px-3 py-1 rounded-lg hover:bg-green-700" %>
+          <%= button_to "Reject", reject_group_membership_path(@group, membership), method: :delete, class: "text-xs bg-red-500 text-white px-3 py-1 rounded-lg hover:bg-red-600" %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @group.pending_members.empty? %>
+      <p class="text-gray-400 text-center py-8">No pending requests.</p>
+    <% end %>
+  </div>
+</div>

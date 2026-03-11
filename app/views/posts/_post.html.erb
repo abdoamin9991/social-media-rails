@@ -12,6 +12,9 @@
         <div>
           <span class="font-semibold text-sm"><%= post.user.username %></span>
           <span class="text-xs text-gray-400 ml-2"><%= time_ago_in_words(post.created_at) %> ago</span>
+          <% if post.group.present? %>
+            <span class="text-xs text-indigo-500 ml-1">in <%= link_to post.group.title, group_path(post.group), class: "hover:underline" %></span>
+          <% end %>
         </div>
       <% end %>
     </div>

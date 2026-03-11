@@ -1,37 +1,33 @@
 class GroupsController < ApplicationController
-  # GET /groups — list all groups
   def index
-    @groups = Group.includes(:owner, :members).order(created_at: :desc)
+    @groups = Group.includes(:owner, :approved_members).order(created_at: :desc)
   end
 
-  # GET /groups/:id — show group details and its members
   def show
-    @group = Group.includes(:owner, :members).find(params[:id])
+    @group = Group.find(params[:id])
+    @posts = @group.posts.includes(:user, comments: [ :user, reactions: :user ], reactions: :user).order(created_at: :desc)
+    @post = Post.new
   end
 
-  # GET /groups/new — render form to create a new group
   def new
     @group = Group.new
   end
 
-  # POST /groups — create a group, auto-join creator as member
   def create
     @group = current_user.owned_groups.build(group_params)
     if @group.save
-      # Owner automatically becomes a member
-      @group.members << current_user
+      # Owner auto-approved
+      @group.group_memberships.create(user: current_user, status: "approved")
       redirect_to @group, notice: "Group created."
     else
       render :new, status: :unprocessable_entity
     end
   end
 
-  # GET /groups/:id/edit — only owner can edit
   def edit
     @group = current_user.owned_groups.find(params[:id])
   end
 
-  # PATCH /groups/:id — only owner can update
   def update
     @group = current_user.owned_groups.find(params[:id])
     if @group.update(group_params)
@@ -41,22 +37,47 @@ class GroupsController < ApplicationController
     end
   end
 
-  # DELETE /groups/:id — only owner can delete
   def destroy
     @group = current_user.owned_groups.find(params[:id])
     @group.destroy
     redirect_to groups_path, notice: "Group deleted."
   end
 
-  # GET /groups/:id/members — list all members
   def members
     @group = Group.find(params[:id])
-    @members = @group.members
+    @members = @group.approved_members
+  end
+
+  # POST /groups/:id/posts — create a post in a group (approved members only)
+  def create_post
+    @group = Group.find(params[:id])
+    unless @group.approved_member?(current_user)
+      redirect_to @group, alert: "You must be an approved member to post."
+      return
+    end
+    @post = current_user.posts.build(post_params)
+    @post.group = @group
+    if @post.save
+      redirect_to @group, notice: "Post created."
+    else
+      @posts = @group.posts.includes(:user, comments: [ :user, reactions: :user ], reactions: :user).order(created_at: :desc)
+      render :show, status: :unprocessable_entity
+    end
+  end
+
+  # GET /groups/:id/pending — owner sees pending join requests
+  def pending
+    @group = current_user.owned_groups.find(params[:id])
+    @pending = @group.pending_members
   end
 
   private
 
   def group_params
     params.require(:group).permit(:title, :description)
+  end
+
+  def post_params
+    params.require(:post).permit(:body, :image)
   end
 end

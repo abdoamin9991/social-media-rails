@@ -1,5 +1,36 @@
 <div class="space-y-4">
   <%= link_to "← Back to #{@group.title}", group_path(@group), class: "text-sm text-indigo-600 hover:underline" %>
   <h1 class="text-xl font-bold"><%= @group.title %> — Members</h1>
-  <%= render "profiles/user_list", users: @members %>
+
+  <div class="space-y-3">
+    <% @group.approved_memberships.includes(:user).each do |membership| %>
+      <div class="bg-white rounded-xl shadow px-4 py-3 flex items-center justify-between">
+        <%= link_to profile_path(membership.user), class: "flex items-center gap-3 hover:opacity-80" do %>
+          <% if membership.user.avatar.attached? %>
+            <%= image_tag membership.user.avatar, class: "w-10 h-10 rounded-full object-cover" %>
+          <% else %>
+            <div class="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold">
+              <%= membership.user.username[0].upcase %>
+            </div>
+          <% end %>
+          <div>
+            <p class="font-semibold text-sm">
+              <%= membership.user.full_name.presence || membership.user.username %>
+              <% if membership.user == @group.owner %>
+                <span class="text-xs text-indigo-500 ml-1">Owner</span>
+              <% end %>
+            </p>
+            <p class="text-xs text-gray-500">@<%= membership.user.username %></p>
+          </div>
+        <% end %>
+        <% if current_user == @group.owner && membership.user != @group.owner %>
+          <%= button_to "Remove", remove_group_membership_path(@group, membership), method: :delete, class: "text-xs text-red-500 border border-red-300 px-3 py-1 rounded-lg hover:bg-red-50", data: { turbo_confirm: "Remove #{membership.user.username}?" } %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @members.empty? %>
+      <p class="text-gray-400 text-center py-8">No members yet.</p>
+    <% end %>
+  </div>
 </div>
