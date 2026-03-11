@@ -1,0 +1,50 @@
+<div class="bg-white rounded-xl shadow p-5 space-y-3">
+  <div class="flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white text-sm font-bold">
+        <%= post.user.username[0].upcase %>
+      </div>
+      <div>
+        <span class="font-semibold text-sm"><%= post.user.username %></span>
+        <span class="text-xs text-gray-400 ml-2"><%= time_ago_in_words(post.created_at) %> ago</span>
+      </div>
+    </div>
+    <% if post.user == current_user %>
+      <%= button_to post_path(post), method: :delete, class: "text-gray-400 hover:text-red-500 text-sm", data: { turbo_confirm: "Delete this post?" } do %>
+        Delete
+      <% end %>
+    <% end %>
+  </div>
+
+  <p class="text-gray-800"><%= post.body %></p>
+
+  <%= render "reactions/buttons", reactable: post %>
+
+  <div class="border-t pt-3 space-y-3">
+    <% post.comments.includes(:user, :reactions).each do |comment| %>
+      <div class="flex gap-2">
+        <div class="w-6 h-6 rounded-full bg-gray-400 flex items-center justify-center text-white text-xs font-bold flex-shrink-0 mt-1">
+          <%= comment.user.username[0].upcase %>
+        </div>
+        <div class="flex-1">
+          <div class="bg-gray-50 rounded-lg px-3 py-2">
+            <span class="font-semibold text-xs"><%= comment.user.username %></span>
+            <span class="text-xs text-gray-400 ml-1"><%= time_ago_in_words(comment.created_at) %> ago</span>
+            <% if comment.user == current_user %>
+              <%= button_to post_comment_path(post, comment), method: :delete, class: "text-gray-400 hover:text-red-500 text-xs float-right" do %>
+                x
+              <% end %>
+            <% end %>
+            <p class="text-sm text-gray-700 mt-1"><%= comment.body %></p>
+          </div>
+          <%= render "reactions/buttons", reactable: comment %>
+        </div>
+      </div>
+    <% end %>
+
+    <%= form_with model: [post, Comment.new], url: post_comments_path(post), class: "flex gap-2 mt-2" do |f| %>
+      <%= f.text_field :body, placeholder: "Write a comment...", class: "flex-1 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+      <%= f.submit "Reply", class: "bg-indigo-600 text-white text-sm px-3 py-1.5 rounded-lg hover:bg-indigo-700 cursor-pointer" %>
+    <% end %>
+  </div>
+</div>

@@ -6,32 +6,36 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
     <%= yield :head %>
-
-    <link rel="manifest" href="/manifest.json">
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <%= stylesheet_link_tag "tailwind", "inter-font", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <nav>
-      <% if logged_in? %>
-        Logged in as <strong><%= current_user.username %></strong>
-        <%= button_to "Log Out", logout_path, method: :delete %>
-      <% else %>
-        <%= link_to "Log In", login_path %> |
-        <%= link_to "Sign Up", sign_up_path %>
-      <% end %>
+  <body class="bg-gray-100 min-h-screen">
+    <nav class="bg-white shadow">
+      <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+        <%= link_to "Social Media", root_path, class: "text-xl font-bold text-indigo-600" %>
+        <div class="flex items-center gap-4">
+          <% if logged_in? %>
+            <span class="text-sm text-gray-600">@<%= current_user.username %></span>
+            <%= button_to "Log Out", logout_path, method: :delete, class: "text-sm text-red-500 hover:text-red-700" %>
+          <% else %>
+            <%= link_to "Log In", login_path, class: "text-sm text-indigo-600 hover:text-indigo-800" %>
+            <%= link_to "Sign Up", sign_up_path, class: "text-sm bg-indigo-600 text-white px-3 py-1 rounded-lg hover:bg-indigo-700" %>
+          <% end %>
+        </div>
+      </div>
     </nav>
 
-    <% flash.each do |type, message| %>
-      <p><%= message %></p>
-    <% end %>
+    <main class="max-w-2xl mx-auto px-4 py-6">
+      <% flash.each do |type, message| %>
+        <div class="mb-4 px-4 py-3 rounded-lg text-sm <%= type == 'notice' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
+          <%= message %>
+        </div>
+      <% end %>
 
-    <%= yield %>
+      <%= yield %>
+    </main>
   </body>
 </html>

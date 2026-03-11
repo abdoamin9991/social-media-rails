@@ -5,9 +5,9 @@ Rails.application.routes.draw do
   post "login", to: "sessions#create"
   delete "logout", to: "sessions#destroy"
 
-  resources :posts, only: [] do
+  resources :posts, only: [ :index, :show, :create, :destroy ] do
     resource :reaction, only: [ :create, :destroy ]
-    resources :comments, only: [] do
+    resources :comments, only: [ :create, :destroy ] do
       resource :reaction, only: [ :create, :destroy ]
     end
   end
@@ -16,5 +16,5 @@ Rails.application.routes.draw do
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 
-  root "sessions#new"
+  root "posts#index"
 end
