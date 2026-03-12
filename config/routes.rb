@@ -23,6 +23,8 @@ Rails.application.routes.draw do
     get :pending, on: :member
   end
 
+  mount EngineChat::Engine, at: "/chat"
+
   resources :posts, only: [ :index, :show, :create, :destroy ] do
     resource :reaction, only: [ :create, :destroy ]
     resources :comments, only: [ :create, :destroy ] do

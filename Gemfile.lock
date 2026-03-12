@@ -1,3 +1,9 @@
+PATH
+  remote: components/engine_chat
+  specs:
+    engine_chat (0.1.0)
+      rails (>= 7.2.3)
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -326,6 +332,7 @@ DEPENDENCIES
   brakeman
   capybara
   debug
+  engine_chat!
   error_highlight (>= 0.4.0)
   importmap-rails
   jbuilder
