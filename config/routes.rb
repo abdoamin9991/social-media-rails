@@ -25,12 +25,21 @@ Rails.application.routes.draw do
 
   mount EngineChat::Engine, at: "/chat"
 
+  resources :conversations, only: [ :index, :show, :create ] do
+    resources :messages, only: [ :create ]
+  end
+
   resources :posts, only: [ :index, :show, :create, :destroy ] do
     resource :reaction, only: [ :create, :destroy ]
     resources :comments, only: [ :create, :destroy ] do
       resource :reaction, only: [ :create, :destroy ]
     end
   end
+
+  resources :products
+  resource :cart, only: [ :show ], controller: "carts"
+  resources :cart_items, only: [ :create, :update, :destroy ]
+  resources :orders, only: [ :index, :show, :new, :create ]
 
   get "up" => "rails/health#show", as: :rails_health_check
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker

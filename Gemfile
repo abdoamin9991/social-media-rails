@@ -62,3 +62,4 @@ end
 gem "tailwindcss-rails", "~> 3.0"
 
 gem "engine_chat", path: "components/engine_chat"
+gem "sidekiq", "~> 7.3"

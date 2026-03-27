@@ -1,0 +1,49 @@
+<% can_manage_product = @product.user_id == current_user.id && current_user.is_seller? %>
+
+<div class="space-y-6">
+  <div class="bg-white rounded-xl shadow overflow-hidden">
+    <% if @product.image.attached? %>
+      <%= image_tag @product.image, class: "w-full max-h-96 object-cover" %>
+    <% else %>
+      <div class="w-full h-64 bg-gray-200 flex items-center justify-center text-gray-400">No image</div>
+    <% end %>
+
+    <% if can_manage_product %>
+      <div class="px-6 py-4 bg-gray-50 border-t border-gray-100">
+        <p class="text-sm font-medium text-gray-700 mb-2">Upload product image</p>
+        <%= form_with model: @product, url: product_path(@product), method: :patch, class: "flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3", html: { multipart: true } do |f| %>
+          <%= hidden_field_tag :return_to, "show" %>
+          <%= f.file_field :image, accept: "image/*", required: true, class: "text-sm text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:bg-white file:text-indigo-700 file:ring-1 file:ring-gray-200 hover:file:bg-gray-50 flex-1 min-w-0" %>
+          <%= f.submit "Save image", class: "text-sm bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 cursor-pointer font-medium shrink-0" %>
+        <% end %>
+        <p class="text-xs text-gray-500 mt-2">Adds or replaces the photo shown above. You can also change it on <%= link_to "Edit product", edit_product_path(@product), class: "text-indigo-600 hover:underline" %>.</p>
+      </div>
+    <% end %>
+
+    <div class="p-6 space-y-3">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold"><%= @product.name %></h1>
+          <p class="text-sm text-gray-500 mt-1">by <%= link_to "@#{@product.user.username}", profile_path(@product.user), class: "text-indigo-600 hover:underline" %></p>
+        </div>
+        <p class="text-xl font-semibold text-indigo-600"><%= number_to_currency(@product.price) %></p>
+      </div>
+      <p class="text-gray-700 whitespace-pre-wrap"><%= @product.description %></p>
+      <p class="text-sm text-gray-500">Category: <span class="text-gray-800"><%= @product.category %></span></p>
+      <p class="text-sm text-gray-500">In stock: <span class="text-gray-800"><%= @product.stock %></span></p>
+
+      <% if can_manage_product %>
+        <div class="flex gap-3 pt-2">
+          <%= link_to "Edit", edit_product_path(@product), class: "text-sm bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700" %>
+          <%= button_to "Delete", product_path(@product), method: :delete, form: { data: { turbo_confirm: "Delete this product?" } }, class: "text-sm bg-red-50 text-red-600 px-4 py-2 rounded-lg hover:bg-red-100 border border-red-200" %>
+        </div>
+      <% elsif @product.stock.to_i > 0 %>
+        <%= button_to "Add to cart", cart_items_path(product_id: @product.id), method: :post, class: "mt-2 bg-indigo-600 text-white px-5 py-2 rounded-lg hover:bg-indigo-700 text-sm font-medium" %>
+      <% else %>
+        <p class="text-sm text-red-600 pt-2">Out of stock</p>
+      <% end %>
+    </div>
+  </div>
+
+  <%= link_to "← Back to shop", products_path, class: "text-sm text-indigo-600 hover:underline" %>
+</div>

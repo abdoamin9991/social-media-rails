@@ -1,0 +1,45 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-bold">Order #<%= @order.id %></h1>
+    <span class="text-sm px-3 py-1 rounded-full bg-gray-100 capitalize"><%= @order.status %></span>
+  </div>
+
+  <div class="bg-white rounded-xl shadow p-6 space-y-4">
+    <div class="grid sm:grid-cols-2 gap-4 text-sm">
+      <div>
+        <p class="text-gray-500">Placed</p>
+        <p><%= @order.created_at.strftime("%B %d, %Y at %H:%M") %></p>
+      </div>
+      <div>
+        <p class="text-gray-500">Tracking</p>
+        <p class="font-mono"><%= @order.tracking_number %></p>
+      </div>
+    </div>
+
+    <div>
+      <p class="text-gray-500 text-sm">Shipping address</p>
+      <p class="whitespace-pre-wrap mt-1"><%= @order.shipping_address %></p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow overflow-hidden">
+    <div class="px-6 py-3 border-b border-gray-100 font-medium">Items</div>
+    <div class="divide-y divide-gray-100">
+      <% @order.order_items.each do |line| %>
+        <div class="px-6 py-4 flex justify-between gap-4">
+          <div>
+            <p class="font-medium"><%= line.product.name %></p>
+            <p class="text-sm text-gray-500">Qty <%= line.quantity %> × <%= number_to_currency(line.price_at_purchase) %></p>
+          </div>
+          <p class="font-medium"><%= number_to_currency(line.price_at_purchase.to_d * line.quantity.to_i) %></p>
+        </div>
+      <% end %>
+    </div>
+    <div class="px-6 py-4 border-t border-gray-100 flex justify-between text-lg font-bold">
+      <span>Total</span>
+      <span><%= number_to_currency(@order.total_price) %></span>
+    </div>
+  </div>
+
+  <%= link_to "← All orders", orders_path, class: "text-sm text-indigo-600 hover:underline" %>
+</div>

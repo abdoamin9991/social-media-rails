@@ -67,6 +67,11 @@
         <%= f.text_field :job, class: "w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
       </div>
 
+      <div class="flex items-center gap-2">
+        <%= f.check_box :is_seller, class: "rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+        <%= f.label :is_seller, "I sell products (list items in the shop)", class: "text-sm text-gray-700" %>
+      </div>
+
       <div class="flex gap-3">
         <%= f.submit "Save", class: "bg-indigo-600 text-white px-5 py-2 rounded-lg hover:bg-indigo-700 cursor-pointer font-medium" %>
         <%= link_to "Cancel", profile_path(@user), class: "px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50" %>

@@ -1,0 +1,44 @@
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold">Cart</h1>
+
+  <% if @cart_items.any? %>
+    <div class="bg-white rounded-xl shadow divide-y divide-gray-100">
+      <% @cart_items.each do |item| %>
+        <div class="p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+          <%= link_to product_path(item.product), class: "flex gap-4 flex-1 min-w-0" do %>
+            <% if item.product.image.attached? %>
+              <%= image_tag item.product.image, class: "w-20 h-20 rounded-lg object-cover shrink-0" %>
+            <% else %>
+              <div class="w-20 h-20 rounded-lg bg-gray-200 shrink-0"></div>
+            <% end %>
+            <div class="min-w-0">
+              <p class="font-medium"><%= item.product.name %></p>
+              <p class="text-sm text-gray-500"><%= number_to_currency(item.product.price) %> each</p>
+            </div>
+          <% end %>
+
+          <div class="flex items-center gap-3 sm:justify-end">
+            <%= form_with model: item, url: cart_item_path(item), method: :patch, class: "flex items-center gap-2" do |f| %>
+              <%= f.label :quantity, class: "sr-only" %>
+              <%= f.number_field :quantity, min: 1, max: item.product.stock.to_i, class: "w-16 border border-gray-300 rounded-lg px-2 py-1 text-sm" %>
+              <%= f.submit "Update", class: "text-sm text-indigo-600 hover:underline cursor-pointer bg-transparent border-0 p-0" %>
+            <% end %>
+            <%= button_to "Remove", cart_item_path(item), method: :delete, class: "text-sm text-red-600 hover:underline" %>
+            <span class="text-sm font-medium text-gray-900 w-24 text-right"><%= number_to_currency(item.line_total) %></span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <p class="text-sm text-gray-500">Subtotal</p>
+        <p class="text-xl font-bold"><%= number_to_currency(@cart.subtotal) %></p>
+      </div>
+      <%= link_to "Checkout", new_order_path, class: "inline-block text-center bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 font-medium" %>
+    </div>
+  <% else %>
+    <p class="text-gray-400 text-center py-8 bg-white rounded-xl shadow">Your cart is empty.</p>
+    <%= link_to "Browse products", products_path, class: "text-indigo-600 hover:underline text-sm" %>
+  <% end %>
+</div>

@@ -1,0 +1,30 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold">Shop</h1>
+    <% if current_user.is_seller? %>
+      <%= link_to "New product", new_product_path, class: "bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700" %>
+    <% end %>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <% @products.each do |product| %>
+      <%= link_to product_path(product), class: "block bg-white rounded-xl shadow overflow-hidden hover:shadow-md transition" do %>
+        <% if product.image.attached? %>
+          <%= image_tag product.image, class: "w-full h-40 object-cover" %>
+        <% else %>
+          <div class="w-full h-40 bg-gray-200 flex items-center justify-center text-gray-400 text-sm">No image</div>
+        <% end %>
+        <div class="p-4">
+          <h2 class="font-semibold text-lg"><%= product.name %></h2>
+          <p class="text-sm text-gray-500 mt-1 line-clamp-2"><%= truncate(product.description, length: 80) %></p>
+          <p class="mt-2 font-medium text-indigo-600"><%= number_to_currency(product.price) %></p>
+          <p class="text-xs text-gray-400 mt-1">by @<%= product.user.username %></p>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if @products.empty? %>
+    <p class="text-gray-400 text-center py-8">No products yet.</p>
+  <% end %>
+</div>

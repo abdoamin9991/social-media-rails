@@ -30,6 +30,6 @@ class ProfilesController < ApplicationController
   private
 
   def profile_params
-    params.require(:user).permit(:full_name, :bio, :gender, :age, :job, :avatar, :cover_image)
+    params.require(:user).permit(:full_name, :bio, :gender, :age, :job, :avatar, :cover_image, :is_seller)
   end
 end

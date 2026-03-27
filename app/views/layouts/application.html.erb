@@ -23,6 +23,15 @@
               <svg class="w-5 h-5 block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"></path></svg>
               <span id="unread-badge" class="<%= 'hidden' if unread == 0 %> absolute -bottom-[0.675rem] -right-[0.375rem] w-4 h-4 flex items-center justify-center bg-red-500 text-white text-xs font-bold rounded-full ring-2 ring-white"><%= unread > 99 ? '99+' : unread %></span>
             <% end %>
+            <%= link_to "Shop", products_path, class: "text-sm text-gray-600 hover:text-indigo-600" %>
+            <%= link_to cart_path, class: "text-sm text-gray-600 hover:text-indigo-600 inline-flex items-center gap-1" do %>
+              Cart
+              <% count = current_cart.cart_items.sum { |i| i.quantity.to_i } %>
+              <% if count > 0 %>
+                <span class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-1.5 py-0.5 rounded"><%= count > 99 ? "99+" : count %></span>
+              <% end %>
+            <% end %>
+            <%= link_to "Orders", orders_path, class: "text-sm text-gray-600 hover:text-indigo-600" %>
             <%= link_to "Groups", groups_path, class: "text-sm text-gray-600 hover:text-indigo-600" %>
             <%= link_to profile_path(current_user), class: "flex items-center gap-2 hover:opacity-80" do %>
               <% if current_user.avatar.attached? %>

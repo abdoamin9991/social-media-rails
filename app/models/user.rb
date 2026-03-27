@@ -23,6 +23,10 @@ class User < ApplicationRecord
   has_many :conversation_participants, dependent: :destroy
   has_many :conversations, through: :conversation_participants
 
+  has_many :products, dependent: :destroy
+  has_many :carts, dependent: :destroy
+  has_many :orders, dependent: :destroy
+
   def follow(user)
     following << user unless self == user || following?(user)
   end
